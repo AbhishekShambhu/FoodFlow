@@ -155,6 +155,15 @@ From the latest full Airflow run (Gold built in Databricks, then published to Po
 
 ![Delivery-time prediction](docs/screenshots/03_api_predict.jpg)
 
+**Airflow DAG run:** the full run took 4 minutes 5 seconds. The branch chose Databricks, so `silver_gold_local` was skipped.
+After `done`, Gold is published to PostgreSQL, then the AI knowledge is refreshed and the model retrained.
+
+![Airflow graph: pipeline tasks](docs/screenshots/04a_airflow_graph_pipeline.jpg)
+
+![Airflow graph: FoodFlow AI tasks](docs/screenshots/04b_airflow_graph_ai.jpg)
+
+![Airflow run: task status and durations](docs/screenshots/05_airflow_run_tasks.jpg)
+
 ## How to run it
 
 See **[SETUP.md](SETUP.md)** for step-by-step instructions.
