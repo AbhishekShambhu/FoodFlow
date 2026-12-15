@@ -164,6 +164,10 @@ After `done`, Gold is published to PostgreSQL, then the AI knowledge is refreshe
 
 ![Airflow run: task status and durations](docs/screenshots/05_airflow_run_tasks.jpg)
 
+**Databricks Git folder:** the notebooks run straight from this GitHub repository (branch `main`) in Databricks Free Edition.
+
+![Databricks Git folder linked to GitHub](docs/screenshots/06_databricks_git_folder.jpg)
+
 ## How to run it
 
 See **[SETUP.md](SETUP.md)** for step-by-step instructions.
