@@ -50,7 +50,7 @@ def get_order(order_id: str) -> dict | None:
 def describe_order(order: dict) -> str:
     fmt = lambda ts: ts.strftime("%Y-%m-%d %H:%M UTC") if ts else None
     lines = [f"Order {order['order_id']} from {order['restaurant_name']}: "
-             f"{order['items_count']} items, ${order['order_amount']}. Status: {order['order_status']}."]
+             f"{order['items_count']} items, ${order['order_amount']}. Status: {order['order_status'].replace('_', ' ')}."]
     steps = [("placed", "placed_at"), ("accepted by the restaurant", "accepted_at"),
              ("picked up by the rider", "picked_up_at"), ("delivered", "delivered_at"), ("cancelled", "cancelled_at")]
     lines += [f"It was {label} at {fmt(order[col])}." for label, col in steps if order[col]]

@@ -12,6 +12,9 @@ all served through FastAPI. No cloud AI service or API key is needed.
 
 ## Architecture
 
+> **Detailed diagrams:** [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) has the full end-to-end flowchart,
+> the Airflow task graph, a step-by-step chatbot request and the data model.
+
 ```mermaid
 flowchart LR
     P[Python producer<br/>simulated orders] -->|JSON events| K[(Kafka topic<br/>foodflow.order_events)]
@@ -28,7 +31,7 @@ flowchart LR
     G -->|publish| SV[(PostgreSQL serving layer<br/>orders, restaurants, KPIs)]
     SV --> KB[(Knowledge chunks<br/>+ embeddings)]
     SV --> ML[Delivery-time model<br/>scikit-learn]
-    KB --> API[FastAPI<br/>/ask /orders /predict]
+    KB --> API[FastAPI /ask /orders /predict<br/>+ Flask chat page]
     SV --> API
     ML --> API
     LLM[Ollama<br/>Llama 3.2 + nomic-embed-text] <--> API
@@ -53,7 +56,10 @@ flowchart LR
 | **Help chatbot (RAG)** | One knowledge chunk per restaurant (built from the Gold restaurant and KPI tables, plus a demo menu) and one per help-policy section. Each chunk is embedded with `nomic-embed-text` and stored in PostgreSQL (`REAL[]` column). A question is embedded, the closest chunks are found with cosine similarity in NumPy, and **Llama 3.2 (3B)** writes the answer from them only. Only changed chunks are re-embedded. |
 | **Order status (simple tool calling)** | If a question contains an order ID, the order is read from the Gold fact table and given to the LLM first. Lateness and credit amounts are calculated in Python, not by the LLM, because small models are unreliable at arithmetic. |
 | **Delivery-time prediction** | Ridge regression (scikit-learn) on delivered orders from Gold, using only what is known when an order is placed. 5-fold cross-validated error: about **5 minutes**, against about 6.3 for always guessing the average. Every training run is logged in `ai.model_runs`. |
+| **Chat page** | A simple Flask chatbot page (`localhost:5050`) with example questions built from real order IDs. Each answer shows the order it looked up, the knowledge chunks used with their similarity scores, and the time taken. |
 | **API** | FastAPI: `POST /ask`, `GET /orders/{id}`, `POST /predict`, `GET /health`, with input validation and interactive docs at `/docs`. |
+
+![FoodFlow chat page](docs/chat_page.jpg)
 
 Example answers (from a real run):
 
@@ -69,7 +75,7 @@ Menus and policies are made-up demo data. The simulator compresses time, so hour
 
 Python · Apache Kafka · PySpark (Structured Streaming, Spark SQL) · Delta Lake · PostgreSQL ·
 Apache Airflow · Databricks (Free Edition, Unity Catalog Volumes, Jobs) ·
-Ollama (Llama 3.2, nomic-embed-text) · RAG · NumPy · scikit-learn · FastAPI
+Ollama (Llama 3.2, nomic-embed-text) · RAG · NumPy · scikit-learn · FastAPI · Flask
 
 ## Project layout
 
@@ -91,6 +97,10 @@ foodflow_ai/
   assistant.py           RAG chatbot with order-status lookup
   train_delivery_model.py  Delivery-time model (scikit-learn)
   api.py                 FastAPI service
+  chat_app.py            Flask chat page
+  templates/chat.html    The chat page (HTML, CSS, JavaScript)
+docs/
+  ARCHITECTURE.md        Detailed flowcharts and data model
 knowledge/
   policies.md            Demo help policies (one chunk per section)
   menus.json             Demo menus per cuisine

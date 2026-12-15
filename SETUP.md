@@ -203,7 +203,15 @@ The Airflow DAG does these three steps after every run. To run them by hand:
 .venv/bin/python -m foodflow_ai.assistant "What happens if my order arrives late?"
 ```
 
-### 4. Start the API
+### 4. Open the chat page
+
+```bash
+.venv/bin/python -m foodflow_ai.chat_app
+```
+
+Open http://localhost:5050, click an example question or type your own. Press Ctrl + C in the terminal to stop it.
+
+### 5. Start the API (optional)
 
 ```bash
 .venv/bin/uvicorn foodflow_ai.api:app --port 8000
