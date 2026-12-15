@@ -168,6 +168,14 @@ After `done`, Gold is published to PostgreSQL, then the AI knowledge is refreshe
 
 ![Databricks Git folder linked to GitHub](docs/screenshots/06_databricks_git_folder.jpg)
 
+**Databricks job `foodflow-silver-gold`:** three successful runs on serverless compute, silver then gold, each about 1 to 1.5 minutes.
+
+![Databricks job runs](docs/screenshots/07_databricks_job_runs.jpg)
+
+**Unity Catalog schema `workspace.foodflow`:** the Silver table, the five Gold tables and the `landing` Volume that receives the Bronze files.
+
+![Databricks Catalog tables](docs/screenshots/08_databricks_catalog_tables.jpg)
+
 ## How to run it
 
 See **[SETUP.md](SETUP.md)** for step-by-step instructions.
