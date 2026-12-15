@@ -1,0 +1,22 @@
+# Python
+.venv/
+.venv-airflow/
+__pycache__/
+*.pyc
+
+# Local data lake, checkpoints, Spark files
+data/
+spark-warehouse/
+metastore_db/
+derby.log
+
+# Secrets
+.env
+
+# Airflow runtime files
+airflow/logs/
+airflow/*.db
+airflow/*.cfg
+airflow/*.pid
+airflow/simple_auth_manager_passwords.json.generated
+airflow/standalone_admin_password.txt
