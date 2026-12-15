@@ -32,6 +32,18 @@ CHECKPOINT_DIR = LAKE_DIR / "_checkpoints"
 DATABRICKS_VOLUME = os.getenv("DATABRICKS_VOLUME", "/Volumes/workspace/foodflow/landing")
 DATABRICKS_JOB_ID = os.getenv("DATABRICKS_JOB_ID", "")
 
+# FoodFlow AI (local LLM through Ollama)
+OLLAMA_HOST = os.getenv("OLLAMA_HOST", "http://localhost:11434")
+OLLAMA_CHAT_MODEL = os.getenv("OLLAMA_CHAT_MODEL", "llama3.2")
+OLLAMA_EMBED_MODEL = os.getenv("OLLAMA_EMBED_MODEL", "nomic-embed-text")
+MODEL_DIR = ROOT / "models"
+KNOWLEDGE_DIR = ROOT / "knowledge"
+
+
+def databricks_configured() -> bool:
+    return bool(os.getenv("DATABRICKS_HOST") and DATABRICKS_JOB_ID)
+
+
 # Size of the simulated business
 NUM_RESTAURANTS = 20
 NUM_CUSTOMERS = 200

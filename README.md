@@ -1,10 +1,14 @@
-# FoodFlow – Real-Time Food Delivery Pipeline (Kafka + Databricks)
+# FoodFlow – Real-Time Food Delivery Pipeline + FoodFlow AI
 
 A personal data engineering project that simulates a food delivery app and builds a
 streaming pipeline with a **Bronze / Silver / Gold** (medallion) design.
 
 Everything uses free tools: Kafka, PySpark, PostgreSQL and Airflow run on a laptop,
 and the Silver and Gold layers run in **Databricks Free Edition**.
+
+**FoodFlow AI** continues the pipeline: the Gold tables are published to PostgreSQL and used by a
+help chatbot (RAG with a free local LLM), an order-status lookup and a delivery-time prediction model,
+all served through FastAPI. No cloud AI service or API key is needed.
 
 ## Architecture
 
@@ -21,6 +25,14 @@ flowchart LR
     A -.-> R
     A -.-> V
     A -.triggers Databricks job.-> S
+    G -->|publish| SV[(PostgreSQL serving layer<br/>orders, restaurants, KPIs)]
+    SV --> KB[(Knowledge chunks<br/>+ embeddings)]
+    SV --> ML[Delivery-time model<br/>scikit-learn]
+    KB --> API[FastAPI<br/>/ask /orders /predict]
+    SV --> API
+    ML --> API
+    LLM[Ollama<br/>Llama 3.2 + nomic-embed-text] <--> API
+    A -.publish, re-embed, retrain.-> SV
 ```
 
 | Layer | Where | What happens |
@@ -30,12 +42,34 @@ flowchart LR
 | **Reference** | Laptop (PostgreSQL → PySpark) | Restaurants and customers are copied from PostgreSQL with Spark JDBC. |
 | **Silver** | Databricks | Removes duplicates (watermark + `dropDuplicatesWithinWatermark`), validates events, masks customer phone and email, flags late events, adds restaurant details. |
 | **Gold** | Databricks | Star schema: `fact_orders` with `dim_restaurant`, `dim_customer`, `dim_rider`, plus `restaurant_kpis` (average delivery time, late deliveries, cancellations). |
-| **Orchestration** | Laptop (Airflow) | Hourly DAG: Bronze ingest + reference export → upload to Databricks → run the Databricks job. Falls back to running Silver/Gold locally if Databricks is not configured. |
+| **Orchestration** | Laptop (Airflow) | Hourly DAG: Bronze ingest + reference export → upload to Databricks → run the Databricks job → publish Gold to PostgreSQL → refresh AI knowledge and retrain the model. Falls back to running Silver/Gold locally if Databricks is not configured. |
+| **Serving** | Laptop (PostgreSQL) | Gold tables are copied into a `serving` schema in one transaction, so the app never reads half-published data. |
+| **FoodFlow AI** | Laptop (Ollama, FastAPI) | Help chatbot, order status and delivery-time prediction on top of the serving layer (see below). |
+
+## FoodFlow AI
+
+| Feature | How it works |
+|---|---|
+| **Help chatbot (RAG)** | One knowledge chunk per restaurant (built from the Gold restaurant and KPI tables, plus a demo menu) and one per help-policy section. Each chunk is embedded with `nomic-embed-text` and stored in PostgreSQL (`REAL[]` column). A question is embedded, the closest chunks are found with cosine similarity in NumPy, and **Llama 3.2 (3B)** writes the answer from them only. Only changed chunks are re-embedded. |
+| **Order status (simple tool calling)** | If a question contains an order ID, the order is read from the Gold fact table and given to the LLM first. Lateness and credit amounts are calculated in Python, not by the LLM, because small models are unreliable at arithmetic. |
+| **Delivery-time prediction** | Ridge regression (scikit-learn) on delivered orders from Gold, using only what is known when an order is placed. 5-fold cross-validated error: about **5 minutes**, against about 6.3 for always guessing the average. Every training run is logged in `ai.model_runs`. |
+| **API** | FastAPI: `POST /ask`, `GET /orders/{id}`, `POST /predict`, `GET /health`, with input validation and interactive docs at `/docs`. |
+
+Example answers (from a real run):
+
+- *"Is the Paneer Tikka Masala vegetarian?"* → "Yes, the Paneer Tikka Masala is vegetarian. It is listed as such on the menu."
+- *"My order O3533D72E5D was late, do I get a credit?"* → "Yes, you qualify for a late-delivery credit of $11.74 (20% of $58.71) since your order arrived 12 minutes after the promised 43 minutes."
+- *"Do you deliver to New York?"* → "No, FoodFlow does not deliver to New York. According to the context, FoodFlow delivers only in Richmond, Virginia."
+
+**Known limits:** a 3B model sometimes formats list answers awkwardly (for example, "which dishes are vegetarian").
+A bigger free model such as `llama3.1:8b` does better if the laptop has 16 GB of memory; set `OLLAMA_CHAT_MODEL` in `.env`.
+Menus and policies are made-up demo data. The simulator compresses time, so hour of day is not used as a model feature.
 
 ## Tech stack
 
 Python · Apache Kafka · PySpark (Structured Streaming, Spark SQL) · Delta Lake · PostgreSQL ·
-Apache Airflow · Databricks (Free Edition, Unity Catalog Volumes, Jobs)
+Apache Airflow · Databricks (Free Edition, Unity Catalog Volumes, Jobs) ·
+Ollama (Llama 3.2, nomic-embed-text) · RAG · NumPy · scikit-learn · FastAPI
 
 ## Project layout
 
@@ -49,6 +83,17 @@ foodflow/
   local_silver_gold.py   Runs Silver and Gold on the laptop
   databricks_upload.py   Uploads new Bronze/reference files to a Databricks Volume
   databricks_run_job.py  Starts the Databricks job and waits for it
+  databricks_login.py    One-time browser sign-in to Databricks
+foodflow_ai/
+  publish_gold.py        Gold (Databricks or local) -> PostgreSQL serving tables
+  build_knowledge.py     Restaurant + policy chunks -> embeddings in PostgreSQL
+  llm.py                 Ollama helpers: embeddings, similarity search, chat
+  assistant.py           RAG chatbot with order-status lookup
+  train_delivery_model.py  Delivery-time model (scikit-learn)
+  api.py                 FastAPI service
+knowledge/
+  policies.md            Demo help policies (one chunk per section)
+  menus.json             Demo menus per cuisine
 databricks/
   00_setup.sql           Creates the schema and Volume (run once)
   01_silver.py           Silver notebook
@@ -57,6 +102,7 @@ airflow/dags/
   foodflow_pipeline.py   The Airflow DAG
 sql/
   01_reference_tables.sql
+  02_serving_and_ai.sql  Serving-layer and AI tables
 ```
 
 ## Sample results

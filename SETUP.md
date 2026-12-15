@@ -169,6 +169,53 @@ You can turn this query into a chart or a dashboard for screenshots in your READ
 
 ---
 
+## Part 3 – FoodFlow AI (free, runs on your Mac)
+
+### 1. Install Ollama and the two models (one time)
+
+```bash
+brew install ollama && brew services start ollama
+```
+
+```bash
+ollama pull llama3.2 && ollama pull nomic-embed-text
+```
+
+### 2. Build the serving layer, knowledge base and model
+
+The Airflow DAG does these three steps after every run. To run them by hand:
+
+```bash
+.venv/bin/python -m foodflow_ai.publish_gold
+```
+
+```bash
+.venv/bin/python -m foodflow_ai.build_knowledge
+```
+
+```bash
+.venv/bin/python -m foodflow_ai.train_delivery_model
+```
+
+### 3. Ask a question from the terminal
+
+```bash
+.venv/bin/python -m foodflow_ai.assistant "What happens if my order arrives late?"
+```
+
+### 4. Start the API
+
+```bash
+.venv/bin/uvicorn foodflow_ai.api:app --port 8000
+```
+
+Open http://localhost:8000/docs to try `/ask`, `/orders/{order_id}` and `/predict` in the browser.
+Get a real order ID with:
+
+```bash
+psql -d foodflow -c "SELECT order_id, order_status FROM serving.fact_orders LIMIT 5"
+```
+
 ## Troubleshooting
 
 | Problem | Fix |
@@ -177,5 +224,6 @@ You can turn this query into a chart or a dashboard for screenshots in your READ
 | `connection refused` on port 5432 | PostgreSQL isn't running: `brew services start postgresql@16` |
 | `No reference data found` | Run `.venv/bin/python -m foodflow.seed_postgres` |
 | Start everything again from zero | Delete `data/`, then delete and recreate the Kafka topic |
+| `/ask` fails with "connection refused" | Ollama is not running: `brew services start ollama` |
 | Databricks upload fails with 403 or 401 | Check `DATABRICKS_HOST` in `.env`, run `python -m foodflow.databricks_login` again, and check the Volume exists |
 | `ModuleNotFoundError: foodflow` in a notebook | Make sure the notebooks are opened from the Git folder, not copied elsewhere |

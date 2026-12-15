@@ -5,3 +5,10 @@ psycopg[binary]==3.2.3
 python-dotenv==1.0.1
 Faker==30.8.2
 databricks-sdk==0.40.0
+# FoodFlow AI
+ollama==0.4.7
+pandas==2.2.3
+scikit-learn==1.5.2
+fastapi==0.115.6
+uvicorn==0.32.1
+joblib==1.4.2

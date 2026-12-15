@@ -6,6 +6,9 @@
                      otherwise runs Silver and Gold locally
 4a. upload_to_databricks -> run_databricks_job   (Silver and Gold in Databricks Free Edition)
 4b. silver_gold_local                            (same Silver and Gold code on your Mac)
+5. publish_gold_to_postgres   Copies Gold into PostgreSQL (serving layer) for FoodFlow AI
+6. refresh_ai_knowledge       Re-embeds changed menu/policy chunks with the local LLM (Ollama)
+   retrain_delivery_model     Retrains the delivery-time model on the latest Gold orders
 
 The Kafka producer runs on its own (python -m foodflow.producer) and is not part of this DAG.
 """
@@ -75,7 +78,24 @@ with DAG(
 
     done = EmptyOperator(task_id="done", trigger_rule="none_failed_min_one_success")
 
+    # FoodFlow AI: continue from Gold into the serving layer, the chatbot knowledge and the ML model
+    publish_gold_to_postgres = BashOperator(
+        task_id="publish_gold_to_postgres",
+        bash_command=f"{RUN} foodflow_ai.publish_gold",
+    )
+
+    refresh_ai_knowledge = BashOperator(
+        task_id="refresh_ai_knowledge",
+        bash_command=f"{RUN} foodflow_ai.build_knowledge",
+    )
+
+    retrain_delivery_model = BashOperator(
+        task_id="retrain_delivery_model",
+        bash_command=f"{RUN} foodflow_ai.train_delivery_model",
+    )
+
     target = choose_target()
     [bronze_ingest, export_reference] >> target
     target >> upload_to_databricks >> run_databricks_job >> done
     target >> silver_gold_local >> done
+    done >> publish_gold_to_postgres >> [refresh_ai_knowledge, retrain_delivery_model]

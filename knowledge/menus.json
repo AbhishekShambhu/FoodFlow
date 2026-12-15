@@ -1,0 +1,59 @@
+{
+  "_note": "Made-up demo menus, one per cuisine. Each FoodFlow restaurant gets the menu of its cuisine.",
+  "Indian": [
+    {"dish": "Paneer Tikka Masala", "price": 15.99, "vegetarian": true, "spice": "medium", "allergens": ["dairy"]},
+    {"dish": "Chicken Biryani", "price": 16.99, "vegetarian": false, "spice": "medium", "allergens": ["dairy", "nuts"]},
+    {"dish": "Chana Masala", "price": 12.99, "vegetarian": true, "spice": "mild", "allergens": []},
+    {"dish": "Lamb Vindaloo", "price": 18.99, "vegetarian": false, "spice": "hot", "allergens": []},
+    {"dish": "Garlic Naan", "price": 3.99, "vegetarian": true, "spice": "none", "allergens": ["gluten", "dairy"]}
+  ],
+  "Italian": [
+    {"dish": "Margherita Pizza", "price": 13.99, "vegetarian": true, "spice": "none", "allergens": ["gluten", "dairy"]},
+    {"dish": "Spaghetti Carbonara", "price": 15.99, "vegetarian": false, "spice": "none", "allergens": ["gluten", "dairy", "eggs"]},
+    {"dish": "Mushroom Risotto", "price": 16.49, "vegetarian": true, "spice": "none", "allergens": ["dairy"]},
+    {"dish": "Chicken Parmesan", "price": 17.99, "vegetarian": false, "spice": "none", "allergens": ["gluten", "dairy", "eggs"]},
+    {"dish": "Tiramisu", "price": 7.49, "vegetarian": true, "spice": "none", "allergens": ["gluten", "dairy", "eggs"]}
+  ],
+  "Mexican": [
+    {"dish": "Chicken Burrito Bowl", "price": 12.99, "vegetarian": false, "spice": "medium", "allergens": ["dairy"]},
+    {"dish": "Black Bean Tacos", "price": 10.99, "vegetarian": true, "spice": "mild", "allergens": ["gluten"]},
+    {"dish": "Carne Asada Plate", "price": 17.49, "vegetarian": false, "spice": "medium", "allergens": []},
+    {"dish": "Veggie Quesadilla", "price": 11.49, "vegetarian": true, "spice": "mild", "allergens": ["gluten", "dairy"]},
+    {"dish": "Chips and Guacamole", "price": 6.99, "vegetarian": true, "spice": "none", "allergens": []}
+  ],
+  "Chinese": [
+    {"dish": "Kung Pao Chicken", "price": 14.49, "vegetarian": false, "spice": "hot", "allergens": ["nuts", "soy"]},
+    {"dish": "Vegetable Lo Mein", "price": 11.99, "vegetarian": true, "spice": "none", "allergens": ["gluten", "soy", "eggs"]},
+    {"dish": "Mapo Tofu", "price": 12.99, "vegetarian": false, "spice": "hot", "allergens": ["soy"]},
+    {"dish": "Beef and Broccoli", "price": 15.49, "vegetarian": false, "spice": "none", "allergens": ["soy", "gluten"]},
+    {"dish": "Vegetable Spring Rolls", "price": 5.99, "vegetarian": true, "spice": "none", "allergens": ["gluten", "soy"]}
+  ],
+  "Thai": [
+    {"dish": "Pad Thai with Shrimp", "price": 15.49, "vegetarian": false, "spice": "mild", "allergens": ["shellfish", "nuts", "eggs", "soy"]},
+    {"dish": "Green Curry with Tofu", "price": 13.99, "vegetarian": true, "spice": "hot", "allergens": ["soy"]},
+    {"dish": "Tom Yum Soup", "price": 9.99, "vegetarian": false, "spice": "hot", "allergens": ["shellfish"]},
+    {"dish": "Basil Chicken", "price": 14.49, "vegetarian": false, "spice": "medium", "allergens": ["soy"]},
+    {"dish": "Mango Sticky Rice", "price": 6.99, "vegetarian": true, "spice": "none", "allergens": []}
+  ],
+  "American": [
+    {"dish": "Classic Cheeseburger", "price": 12.99, "vegetarian": false, "spice": "none", "allergens": ["gluten", "dairy"]},
+    {"dish": "Veggie Burger", "price": 12.49, "vegetarian": true, "spice": "none", "allergens": ["gluten", "soy"]},
+    {"dish": "Buffalo Wings", "price": 11.99, "vegetarian": false, "spice": "hot", "allergens": ["dairy"]},
+    {"dish": "Mac and Cheese", "price": 9.99, "vegetarian": true, "spice": "none", "allergens": ["gluten", "dairy"]},
+    {"dish": "Sweet Potato Fries", "price": 4.99, "vegetarian": true, "spice": "none", "allergens": []}
+  ],
+  "Mediterranean": [
+    {"dish": "Chicken Shawarma Plate", "price": 15.49, "vegetarian": false, "spice": "mild", "allergens": ["dairy"]},
+    {"dish": "Falafel Wrap", "price": 11.49, "vegetarian": true, "spice": "none", "allergens": ["gluten"]},
+    {"dish": "Greek Salad", "price": 10.99, "vegetarian": true, "spice": "none", "allergens": ["dairy"]},
+    {"dish": "Lamb Kofta", "price": 17.99, "vegetarian": false, "spice": "mild", "allergens": []},
+    {"dish": "Hummus and Pita", "price": 7.49, "vegetarian": true, "spice": "none", "allergens": ["gluten"]}
+  ],
+  "Japanese": [
+    {"dish": "Salmon Sushi Roll", "price": 13.99, "vegetarian": false, "spice": "none", "allergens": ["soy"]},
+    {"dish": "Vegetable Tempura", "price": 11.49, "vegetarian": true, "spice": "none", "allergens": ["gluten", "eggs"]},
+    {"dish": "Chicken Teriyaki Bowl", "price": 14.99, "vegetarian": false, "spice": "none", "allergens": ["soy", "gluten"]},
+    {"dish": "Spicy Tuna Roll", "price": 14.49, "vegetarian": false, "spice": "hot", "allergens": ["soy", "eggs"]},
+    {"dish": "Miso Soup", "price": 3.99, "vegetarian": true, "spice": "none", "allergens": ["soy"]}
+  ]
+}
