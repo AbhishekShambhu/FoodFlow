@@ -51,6 +51,27 @@ flowchart LR
 
 ## FoodFlow AI
 
+### How the LLM part works, in plain words
+
+The chatbot does not "know" anything about FoodFlow by itself. Each answer is built in five steps:
+
+1. **Prepare the knowledge (once per pipeline run).** Each restaurant (from the Gold tables) and each help-policy
+   section becomes a short piece of text, called a *chunk*. An **embedding model** (`nomic-embed-text`) turns each
+   chunk into a list of 768 numbers that captures its meaning, and the chunks and numbers are saved in PostgreSQL.
+2. **Look up the order, if there is one.** If the question contains an order ID such as `O3533D72E5D`, Python
+   reads that order from the Gold orders table and works out facts like "12 minutes late, credit $11.74".
+3. **Find the relevant chunks (retrieval).** The question is turned into numbers the same way, and Python
+   (NumPy) finds the chunks whose numbers are closest, using cosine similarity. These are the "sources" shown in the chat.
+4. **Ask the LLM.** The question, the order facts and the closest chunks are sent to **Llama 3.2**, running on the
+   laptop through **Ollama**, with one rule: answer only from this text, and say "I don't know" otherwise.
+5. **Show the answer** in the chat page, with the order looked up and the sources used.
+
+This pattern is called **RAG** (retrieval-augmented generation): *retrieve* the right facts first, then let the
+LLM *generate* the answer from them. Step 2 is a simple form of **tool calling**: the code fetches live data for the LLM.
+A step-by-step diagram is in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#3-what-happens-when-you-ask-the-chatbot-a-question).
+
+### Features
+
 | Feature | How it works |
 |---|---|
 | **Help chatbot (RAG)** | One knowledge chunk per restaurant (built from the Gold restaurant and KPI tables, plus a demo menu) and one per help-policy section. Each chunk is embedded with `nomic-embed-text` and stored in PostgreSQL (`REAL[]` column). A question is embedded, the closest chunks are found with cosine similarity in NumPy, and **Llama 3.2 (3B)** writes the answer from them only. Only changed chunks are re-embedded. |
@@ -58,8 +79,6 @@ flowchart LR
 | **Delivery-time prediction** | Ridge regression (scikit-learn) on delivered orders from Gold, using only what is known when an order is placed. 5-fold cross-validated error: about **5 minutes**, against about 6.3 for always guessing the average. Every training run is logged in `ai.model_runs`. |
 | **Chat page** | A simple Flask chatbot page (`localhost:5050`) with example questions built from real order IDs. Each answer shows the order it looked up, the knowledge chunks used with their similarity scores, and the time taken. |
 | **API** | FastAPI: `POST /ask`, `GET /orders/{id}`, `POST /predict`, `GET /health`, with input validation and interactive docs at `/docs`. |
-
-![FoodFlow chat page](docs/chat_page.jpg)
 
 Example answers (from a real run):
 
@@ -117,11 +136,24 @@ sql/
 
 ## Sample results
 
-From a test run of about 850 events:
+From the latest full Airflow run (Gold built in Databricks, then published to PostgreSQL):
 
-- 870 raw events in Bronze, 849 after removing duplicates in Silver (37 arrived late)
-- 246 orders in `fact_orders`: delivered, cancelled and in progress
-- Average delivery time about 37 minutes; late deliveries measured against each restaurant's promised time
+- 1,152 raw events in Bronze, including the duplicates and late events the producer sends on purpose
+- 341 orders in `fact_orders`: 197 delivered, 34 cancelled, 110 still in progress
+- Average delivery time 36.5 minutes (18 to 55); 52 deliveries later than the restaurant's promised time
+- Delivery-time model trained on the 197 delivered orders: about 5.0 minutes average error, against 6.3 for always guessing the average
+
+## Screenshots
+
+**Chat page (Flask):** each answer shows the order it looked up, the sources used with their similarity scores, and the time taken.
+
+![FoodFlow chat page](docs/screenshots/01_chat_page.jpg)
+
+**FastAPI service:** the four endpoints, and a delivery-time prediction for restaurant R001.
+
+![FoodFlow AI API endpoints](docs/screenshots/02_api_endpoints.jpg)
+
+![Delivery-time prediction](docs/screenshots/03_api_predict.jpg)
 
 ## How to run it
 
